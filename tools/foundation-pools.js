@@ -95,8 +95,8 @@ const P = {};
     for (let rem = 1; rem < b; rem++) {
       const n = q * b + rem;
       if (n <= 5) continue;
-      left.push({q: {view: 'eq', qk: `mm_l_${b}_${n}`, say: '方框里最大能填几？', text: `□ × ${b} &lt; ${n}`, why: `${q} × ${b} = ${q * b} 小于 ${n}，${q + 1} × ${b} = ${(q + 1) * b} 超过了，最大填 ${q}`}, ans: q});
-      right.push({q: {view: 'eq', qk: `mm_r_${b}_${n}`, say: '方框里最大能填几？', text: `${b} × □ &lt; ${n}`, why: `${b} × ${q} = ${q * b} 小于 ${n}，${b} × ${q + 1} = ${(q + 1) * b} 超过了，最大填 ${q}`}, ans: q});
+      left.push({q: {view: 'eq', qk: `mm_l_${b}_${n}`, say: '方框里最大能填几？', text: `□ × ${b} < ${n}`, why: `${q} × ${b} = ${q * b} 小于 ${n}，${q + 1} × ${b} = ${(q + 1) * b} 超过了，最大填 ${q}`}, ans: q});
+      right.push({q: {view: 'eq', qk: `mm_r_${b}_${n}`, say: '方框里最大能填几？', text: `${b} × □ < ${n}`, why: `${b} × ${q} = ${q * b} 小于 ${n}，${b} × ${q + 1} = ${(q + 1) * b} 超过了，最大填 ${q}`}, ans: q});
     }
   }
   P['speed:g10:maxmul'] = shuf(left, r).slice(0, 40).concat(shuf(right, r).slice(0, 40));

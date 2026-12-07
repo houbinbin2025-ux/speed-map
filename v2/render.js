@@ -333,7 +333,8 @@
     if (q.view === 'story') return a === undefined ? nbSay(q) : `<div class="eq num sm">${q.text.replace('□', ans(a))}</div>`;
     if (q.view === 'clock5') return clockSvg(q.h, q.m) + (a === undefined ? nbSay(q) : `<div class="say2">${q.text.replace('□', ans(a))}</div>`);
     const t = q.text || ''; if (hasFr(t)) return `<div class="eq num sm">${fr(t, a === undefined ? undefined : ans(a), a === undefined ? undefined : .72)}</div>` + (a === undefined && q.read ? `<div class="nbsay" style="justify-content:center"><button class="spk" type="button" data-say="${q.read}" aria-label="朗读题目">${SPK}</button></div>` : '');   // 算式分数题：题干只有算式，喇叭单独放在下面，读「七分之二加七分之三」
-    return `<div class="eq num${t.length > 22 ? ' xs' : t.length > 11 ? ' sm' : ''}${/[\u4e00-\u9fff]/.test(t) ? ' tw' : ''}">${a === undefined ? t.replace('□', box) : t.includes('□') ? t.replace('□', ans(a)) : `${t} ${ans(a)}`}</div>`;
+    const h = t.replace(/</g, '&lt;');
+    return `<div class="eq num${t.length > 22 ? ' xs' : t.length > 11 ? ' sm' : ''}${/[\u4e00-\u9fff]/.test(t) ? ' tw' : ''}">${a === undefined ? h.replace('□', box) : h.includes('□') ? h.replace('□', ans(a)) : `${h} ${ans(a)}`}</div>`;
   };
   // ---------- 三个新地方的图 ----------
   let SPRITE = () => '';   // 页面注入：名字 → 图片地址（node 里没有画布，返回空）
@@ -520,7 +521,7 @@
         : s.input === 'pick' ? step(1, `<div class="cards2"><b${q.la ? ' class="sm"' : ''}>${q.la || q.a}</b><b${q.la ? ' class="sm"' : ''}>${q.lb || q.b}</b></div>`, '两边比一比') + arrow + step(2, `<div class="say2">${pickWord(q, ex.ans)}</div>`, '点大的那个')
         : q.view === 'fracbar' ? step(1, `<div class="fig2w">${fracSvg(q.data)}</div>`, '看题') + arrow + step(2, `<div class="eq num sm">${fr(q.text, ans(ex.ans), .72)}</div>`, '写答案')   // 分数读图：图只画一次（demofit 812）
         : s.fun ? step(1, `<div class="whysay" style="font-size:17px;line-height:1.25">${q.say}</div>` + (FIGS[q.view] ? FIGS[q.view](Object.assign({}, q.data, {lab: undefined})).replace('<svg class="fig2"', '<svg class="fig2" style="height:90px;width:auto;max-width:100%"') : q.view === 'eq' ? `<div class="eq num sm">${q.text.replace('□', box)}</div>` : ''), '看题') + arrow + step(2, `<div class="eq num sm">${q.view === 'eq' ? q.text.replace('□', ans(ex.ans)) : ans(ex.ans)}</div>`, '写答案')   // 趣味题：示范里要有题目（答错讲解同样写 whysay）
-        : step(1, hardFig(q), '看题') + arrow + step(2, hardFig(q, ex.ans), '写答案');
+        : step(1, hardFig(q), q.say || '看题') + arrow + step(2, hardFig(q, ex.ans), '写答案');
       foot = hasFr(q.why) ? fr(q.why) : q.why;
     } else if (s.speed) {
       title = '秒答：看到算式，马上写答案';
