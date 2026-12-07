@@ -79,6 +79,7 @@ Object.assign(P, require('./grade34b-pools.js'));   // 第二批 2a：线段图�
 Object.assign(P, require('./grade34c-pools.js'));   // 第二批 2b-1：分数（只问一个数）
 Object.assign(P, require('./grade34d-pools.js'));   // 第二批 2b-2：分步作答（一题两个空，ans 拼成一个整数 + q.cells）
 Object.assign(P, require('./fun-pools.js'));   // 第三批 3a：趣味题（docs/说明书-第三批.md §四）
+Object.assign(P, require('./foundation-pools.js'));   // 打基础微技能第一波 P0（2026-12-07 教育专家审定）
 const out = `// 空空数学岛 · 挑战题题库（只有数据）。由 tools/build-hard.js 生成；规则见 docs/说明书-难度分级.md；npm test 检查答案\n(function (root, data) {\n  if (typeof module === 'object' && module.exports) module.exports = data;\n  else root.HARDBANK = data;\n})(typeof self !== 'undefined' ? self : this, ${JSON.stringify({pools: P})});\n`;
 fs.writeFileSync(path.join(__dirname, '../v2/hardbank.js'), out);
 console.log(Object.entries(P).map(([k, v]) => `${k} ${v.length}`).join(' · '), `· ${(out.length / 1024).toFixed(0)} KB`);

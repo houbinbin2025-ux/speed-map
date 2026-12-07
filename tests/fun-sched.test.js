@@ -40,7 +40,8 @@ test('每日练习：趣味题合计不超过 90 秒（按实际用时，最多�
 
 test('前置没点亮（没学会、没摸底判会）：不出趣味题', () => withFun(90, () => {
   const S = C.blank(); S.placedAt = 1; S.settings = {levels: [4, 5, 6, 7], levelsV: 2};
-  assert.ok(!run(E.session(S, D(0), {rnd: seeded(4)}), okAll).some(isFun));
+  // 慢答不会点亮前置：整天都不该出趣味题
+  assert.ok(!run(E.session(S, D(0), {rnd: seeded(4)}), x => ({ok: true, fast: false, secs: secs(x)})).some(isFun));
 }));
 
 test('每天最多开始 1 个新的趣味题型；趣味题的示范卡、讲解卡不占计算讲解卡名额', () => withFun(90, () => {

@@ -149,6 +149,17 @@
   g2('cmp', '同分子比大小', ['cmp:g15:fraccmp2'], 'fraccmp2', {input: 'pick'}); g2('speedH', '等值分数', ['speed:g15:equiv'], 'equiv');
   // 第二批 2b-2 分步作答（一题两个空）：ans 是各格拼起来的整数，q.cells 记每格几位；多格作答界面归 B（docs/方案-2b-2多格作答.md）
   if (MULTI_CELL) { g2('speedH', '商和余数', ['speed:g10:divrem2'], 'rem'); g2('speedH', '假分数化带分数', ['speed:g15:mixed'], 'mixed'); }
+  // 打基础微技能第一波 P0（2026-12-07 教育专家盲审审定，全部 late: true 不影响 lvMax 冻结格子；found: true 另在 foundation.test.js 逐题验算）
+  const found = (group, name, id) => g2(group, name, [id], undefined, {found: true});
+  found('speedH', '位值口算', 'speed:g5:pv');
+  found('bond', '两位数凑整十', 'bond:g5:ten');
+  found('speedH', '同数连加转乘法', 'speed:g8:rep');
+  found('speedH', '邻近口诀推导', 'speed:g8:adj');
+  found('speedH', '缺数乘除', 'speed:g9:miss');
+  found('speedH', '乘加乘减', 'speed:g9:mix');
+  found('speedH', '最大能填几', 'speed:g10:maxmul');
+  found('speedH', '整十整百乘除', 'speed:g11:mul0');
+  found('speedH', '两位数乘一位数口算', 'speed:g11:mul21');
   // 第三批 3a 趣味题（说明书-第三批 §四）：fun = 趣味题，排课走单独的插入通道（B），挑战不选（C）；fastClass = 秒答类别「读题题」（B 的 fastClass() 先看它）
   const fun = (group, name, id, pre, concept, o) => g2(group, name, [id], concept, Object.assign({fun: true, fastClass: 'word', pre}, o));
   fun('garden', '数塔', 'garden:g4:pyr', ['bondH3', 'speed:L2:1', 'speed:L2:4']); fun('garden', '数塔（两位数）', 'garden:g7:pyr2', ['speedH2']); fun('garden', '幻方', 'garden:g7:magic', ['speedH2']);
@@ -167,13 +178,13 @@
     ['凑十', ['凑十', '缺数算式', '加减应用题', '10 以内秒答']],
     ['20 以内的数', ['十格框', '比大小', '数线', '十几加减几', '20 以内分合']],
     ['20 以内进位退位', ['过十加减', '过十准备', '20 以内分合', '半点', '付钱', '找零', '应用题', '数塔']],
-    ['100 以内的数', ['数位', '比大小', '前后数', '数线', '跳着数', '找错的', '几排几个', '植树', '锯木头', '排顺序']],
+    ['100 以内的数', ['数位', '位值口算', '凑整十', '比大小', '前后数', '数线', '跳着数', '找错的', '几排几个', '植树', '锯木头', '排顺序']],
     ['两位数加减一位数', ['进退位加减', '连加连减', '整十分合', '算式比大小', '付钱', '3 和 4 跳着数', '应用题']],
     ['两位数加减两位数', ['进退位加减', '两位数加减两位数', '凑一百', '百格图', '几点几分', '找零', '倒着跳', '应用题', '线段图', '数塔', '幻方', '植树', '猜数', '算式谜']],
-    ['三位数与乘法入门', ['百十个', '三位数比大小', '0—1000 数线', '乘法入门', '乘法应用题', '条形图', '边长相加']],
-    ['表内乘除', ['全部口诀', '表内除法', '乘法应用题', '除法应用题', '条形图比较', '倍的线段图', '和倍入门', '植树', '猜数']],
-    ['万以内的数与有余数除法', ['余数', '三位数加减', '千位', '千克和千米', '经过时间', '余数应用题', '两步应用题', '一格代表几']],
-    ['乘除一位数', ['多位数乘除一位数', '周长', '看图求周长', '倍', '速度', '买东西', '一半和四分之一', '分数读图']],
+    ['三位数与乘法入门', ['百十个', '三位数比大小', '0—1000 数线', '连加转乘法', '乘法入门', '口诀推导', '乘法应用题', '条形图', '边长相加']],
+    ['表内乘除', ['全部口诀', '表内除法', '缺数乘除', '乘加乘减', '乘法应用题', '除法应用题', '条形图比较', '倍的线段图', '和倍入门', '植树', '猜数']],
+    ['万以内的数与有余数除法', ['最大能填几', '余数', '三位数加减', '千位', '千克和千米', '经过时间', '余数应用题', '两步应用题', '一格代表几']],
+    ['乘除一位数', ['整十整百乘除', '两位数乘一位数', '多位数乘除一位数', '周长', '看图求周长', '倍', '速度', '买东西', '一半和四分之一', '分数读图']],
     ['两位数乘法与小数入门', ['两位数乘两位数', '一位小数', '小数比大小', '面积', '数方格求面积', '单价', '24 时', '年月日', '同分母加减', '分数比大小']],
     ['多位数乘除与四则混合', ['三位数乘两位数', '两位除数', '四则混合', '取整', '归一', '路程', '平均分']],
     ['运算律与两位小数', ['简便算', '两位小数', '两位小数比大小', '小数点移动', '小数换算', '平均数', '相遇', '内角和']],
@@ -199,6 +210,7 @@
     'g34:g4:pyr': '数塔', 'g34:g7:pyr2': '数塔', 'g34:g7:magic': '幻方', 'g34:g5:tree': '植树', 'g34:g7:tree2': '植树', 'g34:g9:tree3': '植树', 'g34:g5:saw': '锯木头', 'g34:g5:order': '排顺序',
     'g34:g7:riddle': '猜数', 'g34:g9:riddle2': '猜数', 'g34:g7:cipher': '算式谜',
     'g34:g11:fracbar': '分数读图', 'g34:g12:fracadd': '同分母加减', 'g34:g12:fraccmp': '分数比大小', 'g34:g15:fraccmp2': '同分子比大小', 'g34:g15:equiv': '等值分数', 'g34:g10:divrem2': '余数', 'g34:g15:mixed': '带分数',
+    'g34:g5:pv': '位值口算', 'g34:g5:ten': '凑整十', 'g34:g8:rep': '连加转乘法', 'g34:g8:adj': '口诀推导', 'g34:g9:miss': '缺数乘除', 'g34:g9:mix': '乘加乘减', 'g34:g10:maxmul': '最大能填几', 'g34:g11:mul0': '整十整百乘除', 'g34:g11:mul21': '两位数乘一位数',
   };
   // 秒答地图（speed:Lx:y）按级别：第 1–2 级「10 以内秒答」，第 3 级十几加减几，第 4 级过十加减，第 6–7 级进退位加减
   const SPEED_TOPIC = {1: '10 以内秒答', 2: '10 以内秒答', 3: '十几加减几', 4: '过十加减', 6: '进退位加减', 7: '进退位加减'};
@@ -213,17 +225,17 @@
   // 只是显示时的映射，错题数据按技能存，改类别不用迁移。tests/mistcat.test.js：每个技能、每个题型都有且只有一个类别
   const MIST_GROUPS = [
     ['看图数数', ['look1', 'look3', 'look4', 'lookH1', 'lookH2']],
-    ['数的分合', ['bond2', 'bondH3']], ['凑十', ['bond3', 'bond5']], ['缺数算式', ['bond4']], ['整十、整百分合', ['bondH1', 'bondH2']],
+    ['数的分合', ['bond2', 'bondH3']], ['凑十', ['bond3', 'bond5']], ['缺数算式', ['bond4']], ['整十、整百分合', ['bondH1', 'bondH2', 'g34:g5:ten']],
     ['10 以内加减', ['speed:L1:1', 'speed:L1:2', 'speed:L1:3', 'speed:L1:4', 'speed:L1:5']], ['十几加减几', ['speed:L2:0']],
     ['20 以内进位加法', ['speed:L2:1', 'speed:L2:2', 'speed:L2:3']], ['20 以内退位减法', ['speed:L2:4', 'speed:L2:5', 'speed:L2:6', 'speed:L2:7']],
-    ['100 以内加法', ['speed:L3:0', 'speed:L4:0']], ['100 以内减法', ['speed:L3:1', 'speed:L4:1']], ['两位数加减两位数', ['speedH2']], ['连加连减', ['speedH1']],
+    ['100 以内加法', ['speed:L3:0', 'speed:L4:0', 'g34:g5:pv']], ['100 以内减法', ['speed:L3:1', 'speed:L4:1']], ['两位数加减两位数', ['speedH2']], ['连加连减', ['speedH1']],
     ['20 以内比大小', ['cmp1', 'cmp2']], ['两位数比大小', ['cmp3']], ['三位数比大小', ['cmpH2']], ['前后数', ['cmp4']], ['算式比大小', ['cmpH1']],
     ['数线', ['line1', 'line2', 'line3', 'line4', 'lineH1', 'lineH2']],
     ['两位数的数位', ['place1', 'place2']], ['百、千的数位', ['placeH1', 'placeH2', 'g34:g10:thou']], ['取整（四舍五入）', ['g34:g13:round']],
     ['找规律', ['gardenA', 'gardenC']], ['跳着数', ['gardenB', 'gardenH1', 'gardenH2']],
     ['认钟', ['clockA', 'clockB', 'marketH3']], ['时间计算', ['g34:g10:span', 'g34:g12:24', 'g34:g12:year']], ['付钱和找零', ['money1', 'money2', 'marketH1', 'marketH2']], ['单位换算', ['g34:g10:conv', 'g34:g14:unit']],
-    ['表内乘除', ['speedH3', 'speedH4', 'speedH5']], ['有余数除法', ['g34:g10:rem', 'g34:g10:remain', 'g34:g10:divrem2']],
-    ['三位数加减', ['g34:g10:add3']], ['多位数乘法', ['g34:g11:mul', 'g34:g12:mul2', 'g34:g13:mul3']], ['多位数除法', ['g34:g11:div', 'g34:g13:div2']],
+    ['表内乘除', ['speedH3', 'speedH4', 'speedH5', 'g34:g8:rep', 'g34:g8:adj', 'g34:g9:miss', 'g34:g9:mix']], ['有余数除法', ['g34:g10:rem', 'g34:g10:remain', 'g34:g10:divrem2', 'g34:g10:maxmul']],
+    ['三位数加减', ['g34:g10:add3']], ['多位数乘法', ['g34:g11:mul', 'g34:g11:mul0', 'g34:g11:mul21', 'g34:g12:mul2', 'g34:g13:mul3']], ['多位数除法', ['g34:g11:div', 'g34:g13:div2']],
     ['四则混合运算', ['g34:g13:order']], ['简便运算', ['g34:g14:law']],
     ['小数加减', ['g34:g12:dec', 'g34:g14:dec2']], ['小数比大小', ['g34:g12:deccmp', 'g34:g14:deccmp']], ['小数点移动', ['g34:g14:move']],
     ['认识分数', ['g34:g11:fracbar', 'g34:g11:part']], ['分数加减', ['g34:g12:fracadd']], ['分数比大小', ['g34:g12:fraccmp', 'g34:g15:fraccmp2']], ['等值分数', ['g34:g15:equiv']], ['带分数', ['g34:g15:mixed']],
@@ -265,6 +277,70 @@
     return 0;
   }
   const levelOf = inst => levelOfQ(inst.id, inst.q || {}, inst.ans);
+  // 明显过水、无训练价值的题（运行时过滤，旧编号与题库数据不动）：
+  // 1) 50/100 以内不进位加、不退位减里 +1/+2、-1/-2（如 86+1、47+2）
+  // 2) 乘法入门里的 1 × k（如 1 × 2、1 × 5、1 × 10）
+  const TRIVIAL_SPEED = {'L3:add1n': 1, 'L4:add1n': 1, 'L3:sub1n': 1, 'L4:sub1n': 1};
+  function isTrivial(inst) {
+    if (!inst || !inst.id || !inst.q) return false;
+    if (TRIVIAL_SPEED[inst.id] && typeof inst.q.b === 'number' && inst.q.b <= 2) return true;
+    if (inst.id === 'speed:h:mul' && typeof inst.q.text === 'string' && /^1\s*×/.test(inst.q.text)) return true;
+    return false;
+  }
+  // 每一级内部的逻辑难度分档：0 = 基础档、1 = 核心档、2 = 进阶档（供自适应引擎自动升降档用）
+  const TIER_SPEED_TYPE = {add10: 0, sub10: 0, addT: 0, subT: 0, add1n: 0, sub1n: 0, add1c: 1, sub1c: 1, add2n: 0, sub2n: 0, add2c: 1, sub2c: 1};
+  const TIER_SKILL = {
+    'g34:g5:pv': 1, 'g34:g5:ten': 2,
+    bondH1: 0, speedH1: 1, cmpH1: 1, gardenH1: 1, dockH2: 2, marketH1: 2,
+    lookH2: 0, bondH2: 0, gardenH2: 0, marketH3: 0, speedH2: 1, marketH2: 1, dockH3: 2, 'g34:g7:bar': 2,
+    placeH1: 0, placeH2: 0, cmpH2: 0, lineH1: 0, lineH2: 0, 'g34:g8:rep': 0, speedH3: 1, 'g34:g8:adj': 1, 'g34:g8:chart': 1, dockH4: 2, 'g34:g8:side': 2,
+    'g34:g9:chart2': 1, 'g34:g9:mix': 2, dockH5: 2, dockH6: 2, 'g34:g9:times': 2, 'g34:g9:sumtimes': 2,
+    'g34:g10:maxmul': 0, 'g34:g11:mul0': 0,
+  };
+  function tierOfQ(id, q, ans) {
+    const it = ITEM[id]; if (!it) return 1;
+    const s = BY[it.skill]; if (!s) return 1;
+    if (id === 'speed:h:mul2') {
+      const m = q && q.text && q.text.match(/(\d+)\s*×\s*(\d+)/);
+      return m && Math.min(+m[1], +m[2]) <= 5 ? 0 : 1;   // 含 2–5 小口诀为 tier 0，6–9 × 6–9 难口诀为 tier 1
+    }
+    if (id === 'speed:h:div') {
+      const m = q && q.text && q.text.match(/(\d+)\s*÷\s*(\d+)/);
+      if (m) { const b = +m[2], quo = Math.round(+m[1] / b); return Math.min(b, quo) <= 5 ? 0 : 1; }   // 与乘法完全对称：看口诀两因数 min(除数, 商)
+      return 1;
+    }
+    if (id === 'speed:g9:miss') {
+      const txt = (q && q.text) || '';
+      if (/^□\s*÷/.test(txt)) return 2;                   // □ ÷ b = a 反求被除数：tier 2
+      if (/÷\s*□/.test(txt)) return 1;                    // c ÷ □ = b 求除数：tier 1
+      const m = txt.match(/(\d+)\s*×\s*□\s*=\s*(\d+)/) || txt.match(/(\d+)\s*=\s*(\d+)/);
+      if (m) { const f = +m[1], other = Math.round(+m[2] / f); return Math.min(f, other) <= 5 ? 0 : 1; }
+      return 1;
+    }
+    if (id === 'speed:g11:mul21') {
+      const m = q && q.text && q.text.match(/(\d+)\s*×\s*(\d+)/);
+      return m && (+m[1] % 10) * (+m[2]) < 10 && Math.floor(+m[1] / 10) * (+m[2]) < 10 ? 0 : 1;   // 不进位 T0，进位 T1
+    }
+    if (s.speed) {
+      const k = id.split(':')[1];
+      if (k && TIER_SPEED_TYPE[k] !== undefined) return TIER_SPEED_TYPE[k];
+      return 1;
+    }
+    if (TIER_SKILL[s.id] !== undefined) return TIER_SKILL[s.id];
+    if (s.group === 'dock' || s.fun || s.id === 'money1' || s.id === 'money2') return 2;
+    if (s.group === 'speedH' || s.group === 'bond') return 1;
+    return 0;
+  }
+  const tierOf = inst => tierOfQ(inst.id, inst.q || {}, inst.ans);
+  const IT = {};
+  function itemTiers(id) {
+    if (IT[id]) return IT[id];
+    const it = ITEM[id], s = BY[it.skill], set = new Set();
+    if (!it.gen) set.add(tierOfQ(id, it.q, it.ans));
+    else if (s.speed) set.add(tierOfQ(id, {}, 0));
+    else (rawPool(id) || []).forEach(x => { if (!isTrivial({id, q: x.q, ans: x.ans})) set.add(tierOfQ(id, x.q, x.ans)); });
+    return (IT[id] = [...set].sort((a, b) => a - b));
+  }
   // 一格里有哪几级的题（只算一次）
   const IL = {};
   function itemLevels(id) {
@@ -323,6 +399,8 @@
     'speed:g10:divrem2': 8, 'speed:g15:mixed': 10,   // 2b-2 分步作答：A 估计值（同 divrem 8 秒；带分数多一步除法），换格时间由 B 在 fastMs 里另加
     'garden:g4:pyr': 4, 'garden:g7:pyr2': 6, 'garden:g7:magic': 6, 'dock:g5:tree': 8, 'dock:g5:saw': 8, 'dock:g7:tree2': 8, 'dock:g9:tree3': 13, 'dock:g5:order': 8, 'dock:g7:riddle': 12, 'dock:g9:riddle2': 15, 'dock:g7:cipher': 10,   // 第三批趣味题：A 估计值，门 5 真人试后回填
     'place:g15:lcm': 10, 'place:g15:gcd': 10, 'dock:g15:three': 30, 'dock:g15:sumdiff': 20, 'dock:g15:timessum': 20, 'dock:g15:legs': 25, 'dock:g15:age': 8,
+    // 打基础微技能第一波 P0（全部属 multi 类，合理范围 4–20 秒）
+    'speed:g5:pv': 4, 'bond:g5:ten': 4, 'speed:g8:rep': 5, 'speed:g8:adj': 5, 'speed:g9:miss': 5, 'speed:g9:mix': 6, 'speed:g10:maxmul': 6, 'speed:g11:mul0': 5, 'speed:g11:mul21': 8,
   };
   const READ_MS = 400, EN_READ = 1.5;   // 题面每个汉字；英文日读得慢，多给一半（按中文字数估）
   const fastThink = id => (C.BYID[id] ? C.BYID[id].fast / 1000 : FAST_THINK[id] || FAST_THINK[ITEM[id].skill]);
@@ -491,6 +569,6 @@
   }
 
   HARD.forEach(s => { s.pre = s.pre.filter(p => BY[p]); });   // 高级题的前置也只留登记了的（关掉的趣味技能不登记，写进前置会让 ready() 查不到而崩，审查 R1）
-  return {MULTI_CELL, LEVELS, TOPIC, topicOf, THINK_LEVEL, MIST_GROUPS, MIST_CAT, mistCat, levelOf, levelOfQ, itemLevels, pool, rawPool, SKILLS: SK, HARD, BY, ITEM, judge, make, mkey, isType, example, topoOk, tolOf, LINE_TOL, fastThink, fastMs, slowWrite, FAST_CLASS, fastClass, FUN_SEC, funAllowed, FUN, thinkMs, thinkRatio, fastLabel, boltMs, restMs, readMs, writeMs, ftOf, ftNote, FT_MIN, FT_HI, BOLT_FLOOR, POOL_MIN, POOL_K, THINK_FLOOR, FT, TOO_FAST, groupOf,
+  return {MULTI_CELL, LEVELS, TOPIC, topicOf, THINK_LEVEL, MIST_GROUPS, MIST_CAT, mistCat, levelOf, levelOfQ, itemLevels, isTrivial, tierOf, tierOfQ, itemTiers, pool, rawPool, SKILLS: SK, HARD, BY, ITEM, judge, make, mkey, isType, example, topoOk, tolOf, LINE_TOL, fastThink, fastMs, slowWrite, FAST_CLASS, fastClass, FUN_SEC, funAllowed, FUN, thinkMs, thinkRatio, fastLabel, boltMs, restMs, readMs, writeMs, ftOf, ftNote, FT_MIN, FT_HI, BOLT_FLOOR, POOL_MIN, POOL_K, THINK_FLOOR, FT, TOO_FAST, groupOf,
     understand: SK.filter(s => !s.speed), speed: SK.filter(s => s.speed)};
 });

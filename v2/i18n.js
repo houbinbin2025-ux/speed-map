@@ -607,7 +607,34 @@
     '一个数加上 8，再减去 5，得 20': 'A number plus 8, then minus 5, makes 20', '倒着走：最后减了 5，先加回 5': 'Go backwards: the last step was minus 5, so add 5 back',
     '前面加了 8，再减掉 8：这个数是 17': 'The first step was plus 8, so take 8 away: the number is 17', '代回去检查：17 加 8 再减 5，正好是 20': 'Check it: 17 plus 8 minus 5 is exactly 20',
   });
-  P.unshift(...P2B2, ...P2A, ...P2B, ...P34, ...P3);
+  // 打基础微技能第一波 P0（2026-12-07 教育专家审定）
+  Object.assign(D, {
+    位值口算: 'Place-value mental math', 凑整十: 'Make a ten', 两位数凑整十: 'Make the next ten',
+    连加转乘法: 'Repeated addition to ×', 同数连加转乘法: 'Repeated addition to ×',
+    口诀推导: 'Nearby table facts', 邻近口诀推导: 'Nearby table facts',
+    缺数乘除: 'Missing factor & division', 乘加乘减: 'Multiply then add/subtract',
+    最大能填几: 'Largest factor', '方框里最大能填几？': 'What is the largest number for the box?', 整十整百乘除: 'Multiply/divide tens & hundreds',
+    两位数乘一位数: '2-digit × 1-digit', 两位数乘一位数口算: '2-digit × 1-digit mental',
+  });
+  const PF = [
+    [/^(\d+) 个十加 (\d+) 个一，是 (\d+)$/, (m, t, u, n) => `${t} tens plus ${u} ones is ${n}`],
+    [/^(\d+) 去掉 (\d+) 个一，剩 (\d+)$/, (m, n, u, r) => `${n} minus ${u} ones leaves ${r}`],
+    [/^(\d+) 去掉 (\d+) 个十，剩 (\d+)$/, (m, n, t, r) => `${n} minus ${t} tens leaves ${r}`],
+    [/^(\d+) 加 (\d+) 凑成 10，所以 (\d+) \+ (\d+) = (\d+)$/, (m, u, a, x, y, z) => `${u} plus ${a} makes 10, so ${x} + ${y} = ${z}`],
+    [/^一共加了 (\d+) 个 (\d+)，所以是 (\d+) × (\d+)$/, (m, n, k, a, b) => `Added ${n} groups of ${k}, so ${a} × ${b}`],
+    [/^加了 (\d+) 个相同的数 (\d+)，所以是 (\d+) × (\d+)$/, (m, n, k, a, b) => `Added ${n} equal ${k}s, so ${a} × ${b}`],
+    [/^(\d+) 个 (\d+) 再加 1 个 (\d+)，一共 (\d+) 个 (\d+)$/, (m, a, k, k2, b, k3) => `${a} groups of ${k} plus 1 more ${k2} is ${b} groups of ${k3}`],
+    [/^(\d+) 个 (\d+) 去掉 1 个 (\d+)，还剩 (\d+) 个 (\d+)$/, (m, a, k, k2, b, k3) => `${a} groups of ${k} minus 1 ${k2} leaves ${b} groups of ${k3}`],
+    [/^想口诀：(\d+) × (\d+) = (\d+)，所以填 (\d+)$/, (m, a, b, p, x) => `Think times table: ${a} × ${b} = ${p}, so ${x}`],
+    [/^想口诀：(\d+) × (\d+) = (\d+)，所以除数是 (\d+)$/, (m, a, b, p, x) => `Think times table: ${a} × ${b} = ${p}, so the divisor is ${x}`],
+    [/^反过来用乘法：(\d+) × (\d+) = (\d+)，所以被除数是 (\d+)$/, (m, a, b, p, x) => `Multiply back: ${a} × ${b} = ${p}, so the dividend is ${x}`],
+    [/^先算乘法 (\d+) × (\d+) = (\d+)，再(加|减) (\d+)，是 (\d+)$/, (m, a, b, p, op, c, r) => `Multiply first: ${a} × ${b} = ${p}, then ${op === '加' ? 'plus' : 'minus'} ${c} is ${r}`],
+    [/^先算乘法 (\d+) × (\d+) = (\d+)，再算 (\d+) \+ (\d+) = (\d+)$/, (m, a, b, p, c, p2, r) => `Multiply first: ${a} × ${b} = ${p}, then ${c} + ${p2} = ${r}`],
+    [/^(\d+) × (\d+) = (\d+) 小于 (\d+)，(\d+) × (\d+) = (\d+) 超过了，最大填 (\d+)$/, (m, a, b, p, n, a2, b2, p2, q) => `${a} × ${b} = ${p} is less than ${n}, while ${a2} × ${b2} = ${p2} is too big, so max is ${q}`],
+    [/^先算 (\d+) (×|÷) (\d+) = (\d+)，末尾添 (\d+) 个 0，是 (\d+)$/, (m, a, op, b, p, z, r) => `First ${a} ${op} ${b} = ${p}, then add ${pl(z, 'zero')}: ${r}`],
+    [/^拆成 (\d+) × (\d+) = (\d+) 和 (\d+) × (\d+) = (\d+)，合起来是 (\d+)$/, (m, t, b, p1, u, b2, p2, r) => `Split into ${t} × ${b} = ${p1} and ${u} × ${b2} = ${p2}, together ${r}`],
+  ];
+  P.unshift(...P2B2, ...P2A, ...P2B, ...P34, ...P3, ...PF);
   P.push(...LIST);
   const AFTER = [
     [/^ 个百$/, o => (o ? ' hundred' : ' hundreds')], [/^ 个十$/, o => (o ? ' ten' : ' tens')], [/^ 个一$/, o => (o ? ' one' : ' ones')],

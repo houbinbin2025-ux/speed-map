@@ -21,7 +21,9 @@
     // 第三批趣味题（中控 11-09）：数塔、幻方、植树 / 锯木头（题面有图）、算式谜（方框夹在数字里，一格）、猜数（纯文字，同应用题）
     'garden:g4:pyr', 'garden:g7:pyr2', 'garden:g7:magic', 'dock:g5:tree', 'dock:g5:saw', 'dock:g7:tree2', 'dock:g9:tree3', 'dock:g7:cipher', 'dock:g7:riddle', 'dock:g9:riddle2',
     // 2b-2 一题几个空（B 方案 §6，MULTI_CELL 打开才登记）：答案按 q.cells 分组，组之间印题面的字（余、又）
-    'speed:g10:divrem2', 'speed:g15:mixed'];
+    'speed:g10:divrem2', 'speed:g15:mixed',
+    // 打基础微技能第一波 P0（三四年级手写题用蓝框版面）
+    'speed:g10:maxmul', 'speed:g11:mul0', 'speed:g11:mul21'];
   const FIG = ['bar', 'chart', 'rect', 'pyr', 'magic', 'trees'], WORD = ['story', 'riddle'];   // 看图题：正确写法不重复题面（讲解里有算式）
   const OPS = {'+': '+', '−': '-', '-': '-', '×': '×', '÷': '÷'};
   // 答案格数：方框夹在数字中间（2.□、11.□8）就一格；否则比答案多一格（不泄露位数到个位）

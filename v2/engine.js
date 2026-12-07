@@ -160,11 +160,22 @@
     return !K.ITEM[inst.id].gen && f[0] >= FAST_OUT && retire(S, inst.id, day);
   }
   // 出一道还没下架的题；这一格的题全下架了返回 null，并把这一格点到深红
-  function makeLive(S, id, r, day) {
+  // wantTier 可选（0/1/2）：优先抽匹配目标难度的非水题；过滤掉 K.isTrivial 水题
+  function makeLive(S, id, r, day, wantTier) {
     if (outOf(S, id) || !itemOn(S, id)) return null;
     let live = false;
-    for (let k = 0; k < 400; k++) { const inst = K.make(id, r); if (!K.ITEM[id].gen && spent(S, inst)) { retire(S, id, day); return null; } if (!spent(S, inst)) { live = true; if (levelOn(S, inst)) return inst; } if (!K.ITEM[id].gen) break; }
-    if (K.ITEM[id].gen && !live) { prog(S, id).out = 1; retire(S, id, day); }   // 这一格的题全下架了；只是级别没开放不算
+    const tries = wantTier !== undefined ? 120 : 400;
+    for (let k = 0; k < tries; k++) {
+      const inst = K.make(id, r);
+      if (K.isTrivial(inst)) { if (!K.ITEM[id].gen) return null; continue; }
+      if (!K.ITEM[id].gen && spent(S, inst)) { retire(S, id, day); return null; }
+      if (!spent(S, inst)) {
+        live = true;
+        if (levelOn(S, inst) && (wantTier === undefined || K.tierOf(inst) === wantTier)) return inst;
+      }
+      if (!K.ITEM[id].gen) break;
+    }
+    if (K.ITEM[id].gen && !live && wantTier === undefined) { prog(S, id).out = 1; retire(S, id, day); }   // 这一格的题全下架了；只是级别没开放或指定档位没题不算
     return null;
   }
   // 下架的题不再以错题身份回来：对应的错题算过关
@@ -215,7 +226,7 @@
   // 这道题进错题本会用哪个键（addMistake 同一算法；不写进存档）
   const mistKeyOf = (S, inst) => { const s = skillOf(inst.id); return s.speed ? C.mkeyOf({id: inst.id, a: inst.q.a, op: inst.q.op, b: inst.q.b}) : K.mkey(inst); };
   const funOff = uid => K.FUN_SEC > 0 ? false : !!(K.BY[K.ITEM[uid].skill] || {}).fun;   // 关掉趣味题时，趣味错题不回炉（说明书-第三批 §4.3）
-  const isDue = (m, day) => m.due !== null && m.due <= day && !!K.ITEM[m.uid] && !funOff(m.uid) && !(m.q && C.isLow(m.q));
+  const isDue = (m, day) => m.due !== null && m.due <= day && !!K.ITEM[m.uid] && !funOff(m.uid) && !(m.q && C.isLow(m.q)) && !K.isTrivial(instOfMistake(m));
   // 手选难度时只回来选中级别的错题，其他的暂停不丢
   const mistOn = (S, m) => !!K.ITEM[m.uid] && activeItem(S, m.uid) && (!chosen(S) || chosen(S).includes(K.levelOf(instOfMistake(m))));
   const dueMistakes = (S, day, only) => Object.values(S.mistakes || {}).filter(m => isDue(m, day) && mistOn(S, m) && (!only || only(m.uid)))
@@ -419,6 +430,95 @@
     return out;
   }
 
+  // ---------- 自适应难度分档（每级分 0=基础 / 1=核心 / 2=进阶；做得又快又对往难升，常错自动往前挪一档/一级）----------
+  const ALL_SKILLS = K.SKILLS.concat(K.HARD);
+  const SKILL_RANK = Object.fromEntries(ALL_SKILLS.map((s, i) => [s.id, i]));
+  const ADAPT_WIN = 6;
+  const adaptKey = S => { const c = chosen(S); return c ? 'c:' + c.slice().sort((a, b) => a - b).join(',') : 'auto:' + autoLevel(S); };
+  // 当前允许范围内的有序难度轨道：[{L, t}, ...]（只含实际有题的节点，按级别升序、档位升序）
+  function adaptTrack(S) {
+    const c = chosen(S), lvls = c ? c.slice().sort((a, b) => a - b) : Array.from({length: autoLevel(S)}, (_, i) => i + 1);
+    const set = new Set();
+    ALL_SKILLS.forEach(s => {
+      if (!c && !ready(S, s.id)) return;
+      s.items.forEach(it => {
+        if (outOf(S, it.id) || !itemOn(S, it.id)) return;
+        const ls = K.itemLevels(it.id).filter(L => lvls.includes(L));
+        const ts = K.itemTiers(it.id);
+        ls.forEach(L => ts.forEach(t => set.add(L * 10 + t)));
+      });
+    });
+    const track = [...set].sort((a, b) => a - b).map(v => ({L: Math.floor(v / 10), t: v % 10}));
+    if (!track.length) return lvls.map(L => ({L, t: 1}));
+    return track;
+  }
+  const slotIndex = (track, L, t) => {
+    let best = 0, bestD = Infinity;
+    track.forEach((x, i) => { const d = Math.abs((x.L * 3 + x.t) - (L * 3 + t)); if (d < bestD) { bestD = d; best = i; } });
+    return best;
+  };
+  // 读取或初始化当前自适应档位（兼容旧存档与坏值；家长改选层级时自动重定位）
+  function adaptState(S) {
+    const track = adaptTrack(S), key = adaptKey(S), c = chosen(S);
+    let a = S.adapt;
+    const okObj = a && typeof a === 'object' && !Array.isArray(a) && Number.isInteger(a.L) && Number.isInteger(a.t);
+    if (!okObj || a.key !== key) {
+      // 手选多级：从轨道约 70%（偏高核心位置）起步，避免卡死在最低级刷水题；手选单级：从核心档起步；自动模式：保持从已就绪轨道中低位起步
+      let idx = 0;
+      if (c && c.length > 1) idx = Math.min(track.length - 1, Math.floor(track.length * 0.7));
+      else if (c && c.length === 1) idx = Math.min(track.length - 1, Math.floor(track.length / 2));
+      else idx = 0;
+      a = S.adapt = {key, L: track[idx].L, t: track[idx].t, win: []};
+    } else {
+      const idx = slotIndex(track, a.L, a.t);
+      a.L = track[idx].L; a.t = track[idx].t;
+      if (!Array.isArray(a.win)) a.win = [];
+    }
+    return {a, track, idx: slotIndex(track, a.L, a.t)};
+  }
+  // 每次正常作答后判定升降档：返回 +1（升档）、-1（降档/往前挪一级）、0（保持）
+  function updateAdapt(S, res) {
+    const {a, track, idx} = adaptState(S);
+    const code = !res.ok ? 'w' : res.fast ? 'f' : 's';
+    a.win = a.win.concat(code).slice(-ADAPT_WIN);
+    const n = a.win.length, wrongs = a.win.filter(x => x === 'w').length, fasts = a.win.filter(x => x === 'f').length;
+    const last2 = a.win.slice(-2), last4 = a.win.slice(-4);
+    const shouldDown = (last2.length === 2 && last2.every(x => x === 'w'))
+      || (n >= 4 && wrongs >= Math.ceil(n / 2))
+      || (n >= 4 && fasts <= 1 && wrongs >= 1);
+    if (shouldDown) {
+      if (idx > 0) { const nxt = track[idx - 1]; a.L = nxt.L; a.t = nxt.t; a.win = []; return -1; }
+      a.win = []; return 0;
+    }
+    const shouldUp = (last4.length === 4 && last4.every(x => x === 'f'))
+      || (n >= ADAPT_WIN && fasts >= ADAPT_WIN - 1 && !last2.includes('w'));
+    if (shouldUp) {
+      if (idx < track.length - 1) { const nxt = track[idx + 1]; a.L = nxt.L; a.t = nxt.t; a.win = []; return 1; }
+      a.win = []; return 0;
+    }
+    return 0;
+  }
+  // 计算某个格子 / 技能离当前自适应目标轨道位置的距离（越近越优先；同距优先不低于当前目标）
+  function itemDist(it, track, targetIdx, allowedLvls) {
+    const ls = K.itemLevels(it.id).filter(L => !allowedLvls || allowedLvls.includes(L));
+    const ts = K.itemTiers(it.id);
+    let best = Infinity, prefer = 1;
+    ls.forEach(L => ts.forEach(t => {
+      const i = slotIndex(track, L, t), d = Math.abs(i - targetIdx), p = i >= targetIdx ? 0 : 1;
+      if (d < best || (d === best && p < prefer)) { best = d; prefer = p; }
+    }));
+    return best * 2 + prefer;
+  }
+  function skillDist(s, S, track, targetIdx, allowedLvls) {
+    let best = Infinity;
+    s.items.forEach(it => {
+      if (outOf(S, it.id) || !itemOn(S, it.id)) return;
+      const d = itemDist(it, track, targetIdx, allowedLvls);
+      if (d < best) best = d;
+    });
+    return best;
+  }
+
   // ---------- 今日练习 ----------
   // 用法：const s = session(S, day, {rnd, extra}); for (let x = s.next(); x; x = s.next()) { …显示 x… if (x.kind === 'q') s.answer({ok, fast, secs, peeked}); }
   // x = {kind:'demo', skill} 示范卡 | {kind:'q', inst, seg:'review'|'new'|'fluency', mkey?, keep?}
@@ -441,31 +541,48 @@
     sweep(S, day); Dy.mistN = Dy.mistN || 0;
     const nextMistake = () => { if (Dy.mistN >= MIST_DAY) return null; const m = dueMistakes(S, day).find(y => room(y.uid) && !isFunId(y.uid)); return m && {kind: 'q', inst: instOfMistake(m), mkey: m.key, seg: 'review'}; };   // 趣味错题走插入通道
     const started = sid => K.BY[sid].items.some(it => peek(S, it.id).seen > 0);
-    // 学新的：同时最多 2 个技能（理解技能和秒答各占一个，缺一类时另一类补）；一天最多开始 3 个从没练过的技能
+    const makeForTarget = (id, target) => {
+      if (target && K.ITEM[id].gen && K.itemTiers(id).length > 1 && K.itemTiers(id).includes(target.t)) {
+        const inst = makeLive(S, id, r, day, target.t);
+        if (inst) return inst;
+      }
+      return makeLive(S, id, r, day);
+    };
+    // 学新的：手选模式按自适应目标档位选最贴近的技能（不再死锁最低级）；自动模式保留原前置与推进节奏
     function frontSkills() {
-      // 今天这个技能的灰格子都出满了（新题型一次最多 6 题、要攒 8 次，所以常常要两天）→ 让位给下一个技能
+      const c = chosen(S);
       const hasRoom = s => s.items.some(it => lv(S, it.id) === 0 && room(it.id) && !outOf(S, it.id) && itemOn(S, it.id));
-      const ok = s => ready(S, s.id) && hasRoom(s) && (started(s.id) || Dy.fresh.includes(s.id) || Dy.fresh.length < NEW_PER_DAY);
-      // 防冷落：已经开始学、≥ STALE 天没练的技能排到最前
+      const ok = s => ready(S, s.id) && hasRoom(s) && (!!c || started(s.id) || Dy.fresh.includes(s.id) || Dy.fresh.length < NEW_PER_DAY);
       const stale = s => { const l = s.items.map(it => lastSeen(peek(S, it.id))).sort().pop(); return started(s.id) && l && C.dayDiff(l, day) >= STALE; };
       const byStale = list => list.filter(stale).concat(list.filter(s => !stale(s)));
-      const notKnown = l => l.filter(s => !S.known[s.id]).concat(l.filter(s => S.known[s.id]));   // 摸底判为会的排后面，先学真正新的
-      const u = byStale(notKnown(K.understand.filter(ok).concat(hardOn(S).filter(ok)))), sp =
-        byStale(K.speed.filter(ok));
-      const front = u.slice(0, 1).concat(sp.slice(0, 1));
-      for (const s of u.slice(1).concat(sp.slice(1))) { if (front.length >= FRONT) break; front.push(s); }
-      const chosen = [], plan = new Set(Dy.cards || []);   // 讲解卡名额：挑技能时只在这里预算，不写进 Dy.cards，真出了卡（next 里 cardFor）才占（A 转，中控 11-08）
-      for (const s of front.slice(0, FRONT)) {
-        // 摸底判为"会"的技能不占"一天最多开始 3 个新技能"的名额（照常从灰开始学，通常一次就过）
-        if (!started(s.id) && !S.known[s.id] && !Dy.fresh.includes(s.id)) { if (Dy.fresh.length >= NEW_PER_DAY || !planCard(S, plan, s.id)) continue; Dy.fresh.push(s.id); }   // 今天讲解卡满 2 张：要讲解的新技能明天再开始
-        chosen.push(s);
+      const notKnown = l => l.filter(s => !S.known[s.id]).concat(l.filter(s => S.known[s.id]));
+      let front;
+      if (c) {
+        const {a: target, track, idx} = adaptState(S);
+        // 手选模式：新技能只从当前目标级及紧邻前一级（L >= target.L - 1）里挑，避免高级点亮后隔天回头翻更低级灰格倒灌；防冷落技能豁免
+        const inWin = s => stale(s) || s.items.some(it => itemOn(S, it.id) && K.itemLevels(it.id).some(L => c.includes(L) && L >= target.L - 1));
+        const allOk = byStale(ALL_SKILLS.filter(s => ok(s) && inWin(s)).sort((a, b) => skillDist(a, S, track, idx, c) - skillDist(b, S, track, idx, c) || SKILL_RANK[b.id] - SKILL_RANK[a.id]));
+        front = allOk.slice(0, FRONT);
+      } else {
+        const u = byStale(notKnown(K.understand.filter(ok).concat(hardOn(S).filter(ok)))), sp =
+          byStale(K.speed.filter(ok));
+        front = u.slice(0, 1).concat(sp.slice(0, 1));
+        for (const s of u.slice(1).concat(sp.slice(1))) { if (front.length >= FRONT) break; front.push(s); }
       }
-      return chosen;
+      const picked = [], plan = new Set(Dy.cards || []);   // 讲解卡名额：挑技能时只在这里预算，不写进 Dy.cards，真出了卡（next 里 cardFor）才占（A 转，中控 11-08）
+      for (const s of front.slice(0, FRONT)) {
+        if (!started(s.id) && !S.known[s.id] && !Dy.fresh.includes(s.id)) { if ((!c && Dy.fresh.length >= NEW_PER_DAY) || !planCard(S, plan, s.id)) continue; Dy.fresh.push(s.id); }
+        picked.push(s);
+      }
+      return picked;
     }
     function fillNew() {
+      const c = chosen(S), st = c ? adaptState(S) : null;
       queue = spreadOut(frontSkills().map(s => {
-        const gray = s.items.filter(it => lv(S, it.id) === 0 && room(it.id) && itemOn(S, it.id)), out = [];
-        const add = it => { const inst = makeLive(S, it.id, r, day); if (inst) out.push({inst, seg: 'new'}); };
+        const gray = s.items.filter(it => lv(S, it.id) === 0 && room(it.id) && itemOn(S, it.id));
+        if (c) gray.sort((a, b) => itemDist(a, st.track, st.idx, c) - itemDist(b, st.track, st.idx, c));
+        const out = [];
+        const add = it => { const inst = makeForTarget(it.id, st && st.a); if (inst) out.push({inst, seg: 'new'}); };
         gray.filter(it => !it.gen).slice(0, 6).forEach(add);
         gray.filter(it => it.gen).forEach(it => { for (let k = 0; k < REP[kindOf(it.id)]; k++) add(it); });
         return out;
@@ -473,11 +590,12 @@
     }
     function fillReview() { queue = dueMistakes(S, day).filter(m => room(m.uid)).slice(0, Math.max(0, MIST_DAY - Dy.mistN)).map(m => ({inst: instOfMistake(m), mkey: m.key, seg: 'review'})); }
     function fillFluency() {
-      const due = [], learning = [], keep = [];
+      const due = [], learning = [], keep = [], c = chosen(S);
+      const st = c ? adaptState(S) : null, target = st && st.a, track = st && st.track, idx = st && st.idx;
       K.SKILLS.concat(hardOn(S)).forEach(s => s.items.forEach(it => {
         const p = peek(S, it.id), seen = lastSeen(p);
         if (!room(it.id) || outOf(S, it.id) || !itemOn(S, it.id)) return;
-        if (chosen(S)) { if (!(p.lv === 0 && cardWait(S, Dy, it.skill))) learning.push(it); return; }   // 家长手选：这几级的题都能出，不等到期；要讲解但今天讲解卡满了的新技能明天再出
+        if (c) { if (!(p.lv === 0 && cardWait(S, Dy, it.skill))) learning.push(it); return; }   // 家长手选：这几级的题都能出，不等到期；要讲解但今天讲解卡满了的新技能明天再出
         if (p.lv === 0 || p.lastDay === day) return;
         if ((p.lv === 1 && p.d[0] < day) || (p.lv === 2 && C.dayDiff(p.d[1], day) >= C.GAP_DAYS)) due.push(it);
         else if (p.lv < 3) learning.push(it);
@@ -485,14 +603,24 @@
       }));
       const old = it => lastSeen(peek(S, it.id));
       const staleIt = it => { const l = old(it); return l && C.dayDiff(l, day) >= STALE ? 0 : 1; };   // 防冷落：≥ STALE 天没练的先出
-      // Ben 11-05：时间有限时先出靠后（更难）的技能；≥ STALE 天没练的每 3 格插 1 格防冷落
-      const rank = it => K.SKILLS.findIndex(s => s.id === it.skill), hardFirst = (a, b) => rank(b) - rank(a) || old(a).localeCompare(old(b));
+      const rank = it => (c ? (SKILL_RANK[it.skill] ?? -1) : K.SKILLS.findIndex(s => s.id === it.skill));
+      const hardFirst = c
+        ? (a, b) => itemDist(a, track, idx, c) - itemDist(b, track, idx, c) || rank(b) - rank(a) || old(a).localeCompare(old(b))
+        : (a, b) => rank(b) - rank(a) || old(a).localeCompare(old(b));
       const mix = list => { const st = list.filter(it => !staleIt(it)).sort((a, b) => old(a).localeCompare(old(b))), rest = list.filter(staleIt).sort(hardFirst), out = []; while (st.length || rest.length) { for (let i = 0; i < 2 && rest.length; i++) out.push(rest.shift()); if (st.length) out.push(st.shift()); } return out; };
-      due.splice(0, due.length, ...mix(due)); learning.splice(0, learning.length, ...mix(learning));
+      due.splice(0, due.length, ...mix(due));
+      if (c) {
+        // 手选模式：优先只在当前目标级别（L === target.L）巩固，不够再放宽到紧邻前一级（L >= target.L - 1），最后才兜底全范围，杜绝跨天倒灌低级水题
+        const atL = learning.filter(it => K.itemLevels(it.id).includes(target.L));
+        const nearL = atL.length ? atL : learning.filter(it => K.itemLevels(it.id).some(L => c.includes(L) && L >= target.L - 1));
+        learning.splice(0, learning.length, ...mix(nearL.length ? nearL : learning));
+      } else {
+        learning.splice(0, learning.length, ...mix(learning));
+      }
       keep.sort((a, b) => old(a).localeCompare(old(b)));
       queue = spreadOut(due.concat(learning, keep).map(it => {
         const isKeep = peek(S, it.id).lv === 3;
-        return Array.from({length: REP[kindOf(it.id)]}, () => makeLive(S, it.id, r, day)).filter(Boolean).map(inst => ({inst, seg: lv(S, it.id) === 0 ? 'new' : 'fluency', keep: isKeep}));   // 灰的（手选时才有）算新题，第一次有示范卡
+        return Array.from({length: REP[kindOf(it.id)]}, () => makeForTarget(it.id, target)).filter(Boolean).map(inst => ({inst, seg: lv(S, it.id) === 0 ? 'new' : 'fluency', keep: isKeep}));   // 灰的（手选时才有）算新题，第一次有示范卡
       }));
     }
     function advance() {
@@ -549,7 +677,13 @@
         if (x.seg !== 'review' && !x.retry && !x.fun) Dy.sinceM++;
         if (x.mkey) Dy.mistN++;
         const out = settle(S, x, asRetry(x, res), day, sec => { Dy.sec += sec; }); out.again = again;
-        if (!out.peeked && !x.retry && !x.fun) { Dy.tally.n++; if (out.pass) Dy.tally.pass++; }   // 趣味题不算进「今天做得好就多学新的」
+        if (!out.peeked && !x.retry && !x.fun) {
+          Dy.tally.n++; if (out.pass) Dy.tally.pass++;
+          if (chosen(S)) {   // 手选模式启用实时自适应升降档与即刻切队；自动模式沿用前置与自动开级节律，不无效重排队列
+            const shift = updateAdapt(S, res);
+            if (shift !== 0) { out.adaptShift = shift; queue = []; }
+          }
+        }   // 趣味题不算进「今天做得好就多学新的」和自适应升降档
         if (Dy.sec >= Dy.budget) Dy.done = true;
         return out;
       },
@@ -693,6 +827,7 @@
 
   return {qkey, demoDone, settle, noteThink, FTIME_N, BUDGET, NEW_SEC, BACKLOG, KEEP, REP, MAXPER, kindOf,
     chosen, funReady, autoLevel: S => { topMemo = null; return autoLevel(S); }, levelOn, itemOn, mistOn, groupEmpty, learnedOn, hardOn, activeItem,   // funReady：A 的地块卡片按同一个前置判断列趣味技能（A 11-09，经中控）
+    adaptTrack, adaptState, updateAdapt,
     prog: (S, id) => { topMemo = null; return prog(S, id); }, peek, lv, learned, ready, record, isKnown, noteAnswer, noteInk, noteSay, habit, addMistake, dueMistakes, session, free, placement, trimStats, stat, gapNow,
     hasMore, addTime, inGroup, lastSeen, GROUPS, FAST_OUT, MIST_DAY, spent, spentCount, outOf, addFast, sweep, groupOut, allOut,
     review: (S, day, group, opts) => free(S, day, group, Object.assign({mistOnly: true}, opts))};

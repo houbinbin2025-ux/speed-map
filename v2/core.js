@@ -568,6 +568,8 @@
     { const ft = mergeFtime(S.ftime, v.ftime); if (ft) M.ftime = ft; else delete M.ftime; }   // 逐题用时（tests/ftime-store.test.js）
     mergeMist(M, S, v); cleanMist(M);   // 错题记录的新字段（docs/方案-错题数据字段.md §4）；只在备份里有的错题也洗一遍
     if (S.slips || v.slips) { const seen = new Set(); M.slips = [].concat(S.slips || [], v.slips || []).filter(m => { const k = JSON.stringify(m); if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => String(a.d).localeCompare(String(b.d))).slice(-30); }
+    if (S.adapt && typeof S.adapt === 'object' && !Array.isArray(S.adapt)) M.adapt = Object.assign({}, S.adapt, {win: Array.isArray(S.adapt.win) ? S.adapt.win.slice() : []});
+    else if (v.adapt && typeof v.adapt === 'object' && !Array.isArray(v.adapt)) M.adapt = Object.assign({}, v.adapt, {win: Array.isArray(v.adapt.win) ? v.adapt.win.slice() : []});
     return M;
   }
 
