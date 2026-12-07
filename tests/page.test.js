@@ -26,6 +26,8 @@ test('改了任何一个脚本就必须把 ?v= 加 1（用脚本指纹提醒）'
   assert.ok(m, '页面里缺少「脚本指纹」注释');
   const v = html.match(/core\.js\?v=(\d+)/)[1];
   assert.equal(m[1], v, '指纹注释里的版本号要和 ?v= 一致');
+  const pv = html.match(/id="preVer" data-i18n-skip> · v(\d+)</);
+  assert.ok(pv && pv[1] === v, '屏显版本号 #preVer 要和 ?v= 一致');
   assert.equal(m[2], now, `脚本改过了：请跑 node tools/bump-version.js，把所有脚本的 ?v= 都加 1，并把指纹改成 v${+v + 1}:${now}`);
 });
 
