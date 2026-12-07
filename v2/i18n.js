@@ -394,7 +394,7 @@
     [/^世界 (\d+)$/, (m, a) => `World ${a}`], [/^(\d+) 加几$/, (m, a) => `Adding to ${a}`], [/^十几减 (\d+)$/, (m, a) => `Teens minus ${a}`],
     // 首页
     [/^空空，今天还剩 (\d+) 分钟$/, (m, a) => `Kongkong, ${pl(a, 'minute')} left today`],
-    [/^(\d+) 天没备份$/, (m, a) => `No backup for ${a} days`],
+    [/^(\d+) 天没备份$/, (m, a) => `Backup: ${a}d`],
     [/^复习 (\d+) 道错题，(.+)$/, (m, a, r) => { const t = one(r); return t === null ? null : `Review ${pl(a, 'mistake')}. ${t}`; }],
     [/^先去(.+)$/, (m, z) => { const t = one(z); return t === null ? null : `First stop: ${t}`; }],
     [/^亮了 (\d+) \/ (\d+) 格$/, (m, a, b) => `${a} of ${pl(b, 'square')} lit`],

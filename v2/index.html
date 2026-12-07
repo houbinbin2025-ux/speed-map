@@ -25,13 +25,13 @@
 html.i18n-wait body{visibility:hidden} /* 语言定下来之前不画，英文日不闪中文（i18n.js 的 set 去掉） */
 @media(max-width:900px){html[lang=en] #l2tip{display:none}}html[lang=en] .isl-top .brand b{white-space:nowrap}@media(max-width:700px){html[lang=en] .isl-top .brand b{font-size:17px}html[lang=en] #backupHint{display:none}}
 html[lang=en] .mbtn{padding:6px 12px}html[lang=en] .mbtn b{font-size:18px;line-height:1.15}html[lang=en] .mbtn span{font-size:15px;line-height:1.2}html[lang=en] #hint{font-size:17px;line-height:1.25}html[lang=en] #home .top .btn,html[lang=en] #skillmap .tabs .btn{white-space:nowrap;flex:none}html[lang=en] #l2tip{white-space:normal!important;font-size:17px;line-height:1.2;min-width:0}html[lang=en] #home .col:first-child{overflow-y:auto}html[lang=en] #home .top{gap:8px;min-width:0}html[lang=en] #home .top h1{font-size:18px;white-space:nowrap}html[lang=en] #levels .lvtab{padding:0 6px;font-size:17px;white-space:normal;line-height:1.05;max-width:76px}html[lang=en] #skillmap .tab{padding:0 8px;font-size:17px;white-space:nowrap}@media (max-height:400px){html[lang=en] .mbtn{padding:3px 12px}}@media (max-width:760px){html[lang=en] #skillmap .tab{padding:0 5px}html[lang=en] #skillmap .tabs .btn{padding:0 6px;font-size:17px}html[lang=en] #skillmap .tabs{gap:4px}}html[lang=en] .pickcard.expr{font-size:clamp(22px,4vw,38px);white-space:normal;padding:0 6px}html[lang=en] .dcap{white-space:normal;text-align:center;font-size:15px;line-height:1.2}html[lang=en] .dbody .dstep{min-width:0;flex:0 1 auto;gap:6px}html[lang=en] .dbody .nbsay{font-size:17px}html[lang=en] .dbody .say2{font-size:20px;line-height:1.2}html[lang=en] .dbody .nbthink{font-size:17px}html[lang=en] .dbody .dstep:first-child{flex:1 1 0}html[lang=en] .dnb .dbody .eq{font-size:clamp(20px,3.4vw,28px)}html[lang=en] .dnb .dbody .say2{font-size:17px}html[lang=en] .dnb .dbody .say2 .num{font-size:22px}html[lang=en] .dnb .dbody .pclock{width:min(68px,15vh);height:min(68px,15vh)}html[lang=en] .w-hint{gap:5px}html[lang=en] .w-lead .startbtn{font-size:19px;line-height:1.1}@media (max-width:760px){html[lang=en] .w-lead .startbtn{font-size:17px}} /* 英文比中文长：按钮不换成三行、不出屏 */
-html,body{height:100%;margin:0}
+html,body{height:100%;height:100dvh;margin:0}
 body{background:var(--cave);color:var(--ink);font-family:var(--f-cn);-webkit-tap-highlight-color:transparent;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 *{box-sizing:border-box}
 button{font:inherit;color:inherit;cursor:pointer;border:2px solid #000;background:var(--stone);touch-action:manipulation}
 .gear,.hold-btn{touch-action:none} /* 长按按钮：不让 iOS 判成滚动后打断长按 */
 button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
-.scr{position:fixed;inset:0;display:flex;padding:10px var(--padR) max(12px, env(safe-area-inset-bottom)) var(--padL);gap:16px;overflow:hidden}
+.scr{position:fixed;inset:0;width:100%;height:100%;height:100dvh;display:flex;padding:10px var(--padR) max(12px, env(safe-area-inset-bottom)) var(--padL);gap:16px;overflow:hidden}
 .col{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
 .btn{min-height:44px;padding:0 14px;font-size:17px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .big{min-height:56px;min-width:96px;font-size:17px;font-weight:900;border-width:3px}
@@ -194,7 +194,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .w-hint{left:var(--padL);bottom:76px;height:40px;display:flex;align-items:center;background:var(--cave);border:3px solid #000;box-shadow:0 4px 0 #000;padding:0 14px;font-size:17px;white-space:nowrap;font-weight:900;pointer-events:none;animation:wsway 1.4s ease-in-out infinite;transition:opacity .3s}
 .w-hint.gone{opacity:0}
 @keyframes wsway{50%{transform:translateX(14px)}}
-.w-mini{left:var(--padL);bottom:12px;display:flex;gap:4px;max-width:calc(100vw - var(--padL) - 300px);overflow-x:auto;scrollbar-width:none;touch-action:pan-x;background:var(--cave);border:3px solid #000;box-shadow:0 4px 0 #000;padding:5px}
+.w-mini{left:var(--padL);bottom:12px;display:flex;gap:4px;max-width:calc(100vw - var(--padL) - var(--padR) - 294px);overflow-x:auto;scrollbar-width:none;touch-action:pan-x;background:var(--cave);border:3px solid #000;box-shadow:0 4px 0 #000;padding:5px}
 @media(max-width:900px){.w-mini{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:max-content;width:274px}.w-hint{bottom:128px}}
 .mq .pclock{width:44px;height:44px;flex:none;display:block}.mq .prow,.bq .prow{display:inline-flex;gap:2px;vertical-align:middle}.mq .pblk,.bq .pblk{width:16px;border-width:2px;box-shadow:none;font-size:13px}.bq .pclock{width:36px;height:36px;display:block}
 .w-mini button{flex:none;width:auto;min-width:48px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px;white-space:nowrap;padding:0 4px;font-weight:700;color:var(--mute);border:2px solid transparent;background:none;position:relative}
@@ -1039,7 +1039,7 @@ html .dnb .dbody .dstep>.pclock{width:min(108px,29vh);height:min(108px,29vh)}
   <div style="font-size:18px;color:var(--mute)">横着放，右边有地方写字</div>
 </div>
 
-<!-- 改了 core / ink / skills / engine / render 任何一个，必须同时把 5 个 v= 都加 1，否则手机可能拿旧脚本配新页面而出错；npm test 会提示新指纹 · 脚本指纹 v172:a427c1e25642 -->
+<!-- 改了 core / ink / skills / engine / render 任何一个，必须同时把 5 个 v= 都加 1，否则手机可能拿旧脚本配新页面而出错；npm test 会提示新指纹 · 脚本指纹 v173:79cc4914f3cf -->
 <script>
 // 12c 出错兜底：任何没接住的错误 → 全屏「哎呀，卡住了」+「重新打开」（每题都已存）
 (function () {
@@ -1049,27 +1049,27 @@ html .dnb .dbody .dstep>.pclock{width:min(108px,29vh);height:min(108px,29vh)}
   window.addEventListener('unhandledrejection', function (e) { crash((e.reason && e.reason.message) || String(e.reason)); });
 })();
 </script>
-<script src="touchfix.js?v=172"></script>
-<script src="i18n.js?v=172"></script>
-<script src="bank.js?v=172"></script>
-<script src="hardbank.js?v=172"></script>
-<script src="placebank.js?v=172"></script>
-<script src="core.js?v=172"></script>
-<script src="ink.js?v=172"></script>
-<script src="skills.js?v=172"></script>
-<script src="engine.js?v=172"></script>
-<script src="render.js?v=172"></script>
-<script src="world.js?v=172"></script>
-<script src="home.js?v=172"></script>
-<script src="puzzles.js?v=172"></script>
-<script src="thinking.js?v=172"></script>
-<script src="house.js?v=172"></script>
-<script src="kongmine.js?v=172"></script>
-<script src="gems.js?v=172"></script>
-<script src="gemui.js?v=172"></script>
-<script src="vert.js?v=172"></script>
-<script src="lock.js?v=172"></script>
-<script src="mistview.js?v=172"></script>
+<script src="touchfix.js?v=173"></script>
+<script src="i18n.js?v=173"></script>
+<script src="bank.js?v=173"></script>
+<script src="hardbank.js?v=173"></script>
+<script src="placebank.js?v=173"></script>
+<script src="core.js?v=173"></script>
+<script src="ink.js?v=173"></script>
+<script src="skills.js?v=173"></script>
+<script src="engine.js?v=173"></script>
+<script src="render.js?v=173"></script>
+<script src="world.js?v=173"></script>
+<script src="home.js?v=173"></script>
+<script src="puzzles.js?v=173"></script>
+<script src="thinking.js?v=173"></script>
+<script src="house.js?v=173"></script>
+<script src="kongmine.js?v=173"></script>
+<script src="gems.js?v=173"></script>
+<script src="gemui.js?v=173"></script>
+<script src="vert.js?v=173"></script>
+<script src="lock.js?v=173"></script>
+<script src="mistview.js?v=173"></script>
 <script>
 (() => {
   const C = window.SM, I = window.INK, K = window.SKILLS, E = window.ENGINE, R = window.RENDER, MV = window.MISTVIEW, LK = window.LOCK.create(), $ = id => document.getElementById(id);

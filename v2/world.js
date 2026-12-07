@@ -331,9 +331,10 @@
     frame('a');
     setInterval(() => { if (!heroEl.classList.contains('walk') && shown()) { frame('b'); setTimeout(() => frame('a'), 160); } }, 2600); // 待机：眨眼、摇尾巴
     addEventListener('resize', () => { if (shown()) layout(); });   // 转屏、Safari 工具栏伸缩
-    // iOS 打开页面时尺寸还没定（转屏中、页面宽度没生效、工具栏伸缩），也不一定发 resize：盯住实际尺寸，变了就重算，否则岛会放大（Ben 11-07）
-    const fitNow = () => { if (shown() && (root.clientWidth !== seenW || root.clientHeight !== seenH)) layout(); };
+    // iOS 打开页面时尺寸还没定（转屏中、页面宽度没生效、工具栏伸缩），也不一定发 resize：盯住实际尺寸，变了就重算，否则岛会放大或顶部露黑条（Ben 11-07 / 12-07）
+    const fitNow = () => { if (window.scrollY) window.scrollTo(0, 0); if (shown() && (root.clientWidth !== seenW || root.clientHeight !== seenH)) layout(); };
     if (window.ResizeObserver) new ResizeObserver(fitNow).observe(root);
+    if (window.visualViewport) { visualViewport.addEventListener('resize', fitNow); visualViewport.addEventListener('scroll', fitNow); }
     addEventListener('pageshow', fitNow);
     return {start, layout, refresh, focus, go, pulse, sayAt: (t) => sayAt(heroEl, hero.x + 4, surf(hero.x + 4) - 15, t), get entering() { return entering; }, get camX() { return camX; }, get maxX() { return maxX; }};
   }
