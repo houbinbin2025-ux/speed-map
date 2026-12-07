@@ -175,11 +175,15 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .w-say.on{opacity:1;transform:translate(-50%,0)}
 .hud{position:absolute;z-index:5}
 .isl-top{left:var(--padL);right:var(--padR);top:10px;display:flex;align-items:center;gap:10px}
-.isl-top .brand{background:var(--cave);border:3px solid #000;box-shadow:0 4px 0 #000;padding:0 12px 0 6px}
-.isl-top .brand img{width:30px;height:30px}
-.isl-top .corner,.isl-top .gear{background:var(--cave);border:3px solid #000;box-shadow:0 4px 0 #000;font-weight:900}
+.isl-top .brand{background:var(--cave);border:3px solid #000;box-shadow:0 4px 0 #000;padding:0 12px 0 6px;min-width:0;flex:0 1 auto;overflow:hidden}
+.isl-top .brand img{width:30px;height:30px;flex:none}
+.isl-top .brand b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.isl-top .corner,.isl-top .gear{background:var(--cave);border:3px solid #000;box-shadow:0 4px 0 #000;font-weight:900;flex:none}
 .isl-top .corner img{width:24px;height:20px;image-rendering:pixelated;margin-right:6px}
 .isl-top .muted{background:var(--cave);padding:2px 8px;border:2px solid #000}.isl-top .muted:empty{display:none}
+@media (max-width:860px){.isl-top{gap:6px}.isl-top .brand{padding:0 8px 0 4px}.isl-top .brand b{font-size:16px}.isl-top .corner{padding:0 8px;font-size:15px;white-space:nowrap}.isl-top .corner img{width:20px;height:18px;margin-right:4px}#backupHint{display:none}.badge-pre{padding:2px 5px;font-size:13px}}
+@media (max-width:860px){html[lang=en] .isl-top .brand b{font-size:15px}html[lang=en] .isl-top .corner{font-size:14px;padding:0 7px}}
+@media (max-width:560px){.isl-top .brand b,#preBadge{display:none}.isl-top .brand{padding:0 6px}.isl-top .corner{font-size:13px;padding:0 6px}}
 /* 顶栏中间的空当：警告条、测试栏放这里，不盖住岛上的木牌 */
 .isl-msgs{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;justify-content:center}
 #island .banner{min-height:0;padding:3px 8px;font-size:13px;line-height:1.35;max-height:44px;overflow:hidden}
